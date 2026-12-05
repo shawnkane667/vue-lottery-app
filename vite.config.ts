@@ -11,13 +11,9 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
-  css: {
-    preprocessorOptions: {
-      scss: {
+  build: {
 
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
-      },
-    },
+    chunkSizeWarningLimit: 700,
   },
   resolve: {
     alias: {
