@@ -1,9 +1,31 @@
 <script setup lang="ts">
-import ParticipantForm from '@/components/ParticipantForm.vue'
-import type { Participant, ParticipantFormValues } from '@/types/participant'
+import { ref } from 'vue'
+import UserForm from '@/components/users/UserForm.vue'
+import { useUsersStore } from '@/stores/users'
+import type { CreateUserDto } from '@/types/user'
+import type { UserFormValues } from '@/validation/schemas'
 
-defineProps<{ participants: readonly Participant[] }>()
-const emit = defineEmits<{ submit: [values: ParticipantFormValues] }>()
+const emit = defineEmits<{ created: [name: string] }>()
+
+const usersStore = useUsersStore()
+const form = ref<InstanceType<typeof UserForm> | null>(null)
+const pending = ref(false)
+const error = ref<string | null>(null)
+
+async function create(values: UserFormValues): Promise<void> {
+  pending.value = true
+  error.value = null
+  try {
+
+    const user = await usersStore.createUser({ ...values, password: values.password ?? '' } satisfies CreateUserDto)
+    form.value?.resetForm()
+    emit('created', `${user.firstName} ${user.lastName}`)
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    pending.value = false
+  }
+}
 </script>
 
 <template>
@@ -11,41 +33,30 @@ const emit = defineEmits<{ submit: [values: ParticipantFormValues] }>()
     class="card"
     aria-labelledby="register-title"
   >
-    <div class="register-block">
+    <div class="card-body-padded">
       <h2
         id="register-title"
-        class="register-block__title"
+        class="section-title mb-0"
       >
         Register form
       </h2>
       <p class="register-block__subtitle">
         Please fill in all the fields.
       </p>
-      <ParticipantForm
-        :participants="participants"
+      <UserForm
+        ref="form"
         submit-label="Save"
-        reset-on-submit
-        @submit="emit('submit', $event)"
+        :pending="pending"
+        :server-error="error"
+        @submit="create"
       />
     </div>
   </section>
 </template>
 
 <style scoped lang="scss">
-.register-block {
-  padding: 1.125rem 1.25rem 1.25rem;
-}
-
-.register-block__title {
-  margin: 0 0 0.125rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--lottery-ink);
-  text-transform: uppercase;
-}
-
 .register-block__subtitle {
-  margin: 0 0 1.25rem;
+  margin: 0.125rem 0 1.25rem;
   color: var(--bs-secondary-color);
 }
 </style>

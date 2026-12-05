@@ -63,6 +63,9 @@ $modal-inner-padding: 1.25rem;
 @import 'bootstrap/scss/close';
 @import 'bootstrap/scss/card';
 @import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/spinners';
 @import 'bootstrap/scss/helpers/visually-hidden';
 
 :root {
@@ -84,4 +87,29 @@ $modal-inner-padding: 1.25rem;
 
 .btn:disabled {
   cursor: not-allowed;
+}
+
+a {
+  color: var(--bs-primary);
+}
+
+.section-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--lottery-ink);
+  text-transform: uppercase;
+}
+
+.card-body-padded {
+  padding: 1.125rem 1.25rem 1.25rem;
+}
+
+.request-state {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 0.75rem;
+  color: var(--bs-secondary-color);
 }

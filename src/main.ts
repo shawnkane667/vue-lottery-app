@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import '@fontsource/open-sans/latin-400.css'
 import '@fontsource/open-sans/latin-600.css'
 import '@fontsource/open-sans/latin-700.css'
@@ -7,5 +8,19 @@ import '@fontsource/open-sans/cyrillic-600.css'
 import '@fontsource/open-sans/cyrillic-700.css'
 import './assets/styles/main.scss'
 import App from './App.vue'
+import { installAuthInterceptor } from './plugins/auth-interceptor'
+import { router } from './router'
+import { useAuthStore } from './stores/auth'
 
-createApp(App).mount('#app')
+const app = createApp(App)
+app.use(createPinia())
+app.use(router)
+
+const auth = useAuthStore()
+installAuthInterceptor(auth, router)
+
+if (auth.isAuthenticated) {
+  auth.fetchMe().catch(() => undefined)
+}
+
+router.isReady().then(() => app.mount('#app'))

@@ -6,18 +6,18 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'email' | 'tel' | 'date'
+    type?: 'text' | 'email' | 'tel' | 'date' | 'password' | 'number'
     error?: string
     valid?: boolean
   }>(),
   { type: 'text', error: '', valid: false },
 )
 
-const model = defineModel<string>({ required: true })
+const model = defineModel<string | number | undefined>()
 
 const id = useId()
 const errorId = computed(() => `${id}-error`)
-const hasError = computed(() => props.error !== '')
+const hasError = computed(() => Boolean(props.error))
 </script>
 
 <template>
@@ -34,7 +34,6 @@ const hasError = computed(() => props.error !== '')
       :class="{
         'is-invalid': hasError,
         'is-valid': valid && !hasError,
-        'is-empty': model === '',
       }"
       :type="type"
       :aria-invalid="hasError ? 'true' : undefined"
@@ -60,15 +59,6 @@ const hasError = computed(() => props.error !== '')
   &.is-invalid {
     padding-right: var(--bs-form-control-padding-x, 0.75rem);
     background-image: none;
-  }
-
-  &[type='date'].is-valid {
-    padding-right: 0.75rem;
-    background-image: none;
-  }
-
-  &[type='date'].is-empty:not(:focus) {
-    color: var(--bs-secondary-color);
   }
 }
 

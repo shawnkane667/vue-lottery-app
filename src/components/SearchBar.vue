@@ -3,13 +3,23 @@ import { ref, useId, watch } from 'vue'
 
 const DEBOUNCE_MS = 300
 
+const props = withDefaults(defineProps<{ value?: string }>(), { value: '' })
 const emit = defineEmits<{ 'filter-by-name': [name: string] }>()
 
 const inputId = useId()
-const query = ref('')
+const query = ref(props.value)
+
+watch(
+  () => props.value,
+  (value) => {
+    if (value !== query.value.trim()) query.value = value
+  },
+)
 
 watch(query, (value, _previous, onCleanup) => {
-  const timerId = setTimeout(() => emit('filter-by-name', value.trim()), DEBOUNCE_MS)
+  const timerId = setTimeout(() => {
+    if (value.trim() !== props.value) emit('filter-by-name', value.trim())
+  }, DEBOUNCE_MS)
   onCleanup(() => clearTimeout(timerId))
 })
 </script>

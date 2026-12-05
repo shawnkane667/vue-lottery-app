@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import BaseButton from '@/components/BaseButton.vue'
 import WinnerItem from '@/components/WinnerItem.vue'
-import type { Participant } from '@/types/participant'
+import { fullName, type User } from '@/types/user'
 
 defineProps<{
-  winners: readonly Participant[]
+  winners: readonly User[]
   canDraw: boolean
 }>()
 
 const emit = defineEmits<{
   draw: []
-  remove: [id: string]
+  remove: [id: number]
 }>()
 </script>
 
@@ -28,7 +28,7 @@ const emit = defineEmits<{
           <WinnerItem
             v-for="winner in winners"
             :key="winner.id"
-            :name="winner.name"
+            :name="fullName(winner)"
             @remove="emit('remove', winner.id)"
           />
         </ul>
